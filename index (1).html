@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ورديتي</title>
+<meta name="claude:search" content="تقويم ورديات بالعربي يوضح أيام العمل النهاري والليلي والراحة والإجازات الرسمية. المستخدم يحدد نظام ورديته ويسجل إجازاته العارضة والاعتيادية فتُخصم من الرصيد. A shift work calendar with leave balance tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#14233a;--mut:#5c6b80;--line:#d5dde6;--N:#ffd36b;--L:#2b3a80;--R:#e3e9ef;--V:#1f8a6d;--H:#c2414b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1826;--card:#18243a;--ink:#eaf0f8;--mut:#9aabc2;--line:#2b3a55;--L:#5365c4;--R:#243450;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1826;--card:#18243a;--ink:#eaf0f8;--mut:#9aabc2;--line:#2b3a55;--L:#5365c4;--R:#243450;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;padding:12px;max-width:480px;margin-inline:auto}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+#today{font-size:1.5rem;font-weight:800;margin:4px 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid small{color:var(--mut);font-size:.65rem}
+.d{padding:4px 0;border:2px solid transparent;border-radius:10px;line-height:1.3;min-width:0}
+.d span{display:block;font-size:.65rem}
+.N{background:var(--N);color:#3a2a00}.L{background:var(--L);color:#fff}.R{background:var(--R)}.B{background:linear-gradient(var(--N) 50%,var(--L) 50%);color:#fff;text-shadow:0 0 3px #000}.V{background:var(--V);color:#fff}.D{background:#aab6ee;color:#141d4a}.V.ca{background:#00897b}.V.an{background:#7b1fa2}.V.bd{background:#d81b60}.V.tk{background:#795548}
+.h{border:3px solid #e0102f}.d em{display:block;background:#e0102f;color:#fff;font-style:normal;font-size:.6rem;border-radius:4px}#hl{color:#e0102f;font-weight:600}.t{outline:3px solid var(--ink)}
+.box{background:var(--card);border-radius:14px;padding:12px;margin-top:12px}
+h2{font-size:1rem;margin:0 0 6px}
+input[type=number]{width:70px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(92vw,340px)}
+dialog button{width:100%;margin-top:6px}dialog .chips button{width:auto}
+#upd[hidden]{display:none!important}
+#today{background:linear-gradient(135deg,#1c2756,#4254b0);color:#fff;border-radius:18px;padding:18px 16px;text-align:center;font-size:1.25rem}
+#prev,#next{border-radius:99px;padding:6px 16px}#month{font-size:1.15rem}
+#cal{background:var(--card);border-radius:18px;padding:8px}.d{min-height:58px;font-weight:800}.d span{font-weight:600}
+.box{border:1px solid var(--line)}h2{border-bottom:1px solid var(--line);padding-bottom:6px}
+dialog::backdrop{background:#0008}
+#balbox .row{background:var(--bg);border-radius:12px;padding:10px 12px}#balbox .row:first-of-type{background:none;padding:0}#balbox .row b{font-size:1.15rem}#used button{flex:1 1 45%}#dates div{padding:6px 0;border-bottom:1px solid var(--line)}
+#sum,#ysum{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px}#sum .row,#ysum .row{flex-direction:column;gap:0;margin:0;background:var(--bg);border-radius:12px;padding:8px}#sum b,#ysum b{font-size:1.4rem}
+body{padding-bottom:80px}.off{display:none!important}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;font-size:.8rem;border:0}nav .on{background:#1c2756;color:#fff;font-weight:800}
+#today,nav .on,#enter,#saveBtn{background:var(--main,#1c2756)!important}
+.sw{width:36px;height:36px;border-radius:50%}
+footer{text-align:center;color:var(--mut);font-size:.65rem;opacity:.7;margin:40px 0 8px}
+</style>
+</head>
+<body>
+<div class="row" style="justify-content:flex-start;font-size:1.3rem;font-weight:800"><label for="name" id="hello">أهلاً</label><input id="name" placeholder="اكتب اسمك" style="flex:1;min-width:0;border:0;background:transparent"></div>
+<a id="upd" hidden style="display:block;text-align:center;background:#e2552a;color:#fff;border-radius:12px;padding:10px;font-weight:800">⬇️ في تحديث جديد، دوس للتحميل</a>
+<div id="today"></div>
+<div class="box"><div class="row"><label for="find">ابحث بالتاريخ</label><input type="date" id="find"></div><div id="found" role="status" style="text-align:center;font-weight:800"></div></div>
+<div class="row"><button id="prev">السابق</button><b id="month"></b><button id="next">التالي</button></div>
+<div class="grid" id="cal"></div><button id="now" data-p="0" style="display:block;margin:8px auto">📍 النهارده</button><div id="hl"></div>
+<button id="share" style="width:100%;margin-top:12px">مشاركة جدول الشهر</button><img id="pic" alt="جدول الشهر" hidden style="width:100%;margin-top:8px">
+<div class="box"><h2>ملخص <span id="sm"></span></h2><div id="sum"></div><h2>ملخص السنة</h2><div id="ysum"></div></div>
+<div class="box"><h2>رصيد الإجازات <span id="yr"></span></h2>
+<div class="row"><button id="yprev">السنة السابقة</button><button id="ynext">السنة التالية</button></div><small>من 1/1 لحد 31/12</small>
+<div class="row"><label>عارضة <input type="number" id="ca" min="0"></label><b id="caL"></b></div>
+<div class="row"><label>اعتيادي <input type="number" id="an" min="0"></label><b id="anL"></b></div>
+<div class="row"><span>بدل راحات</span><b id="bdL"></b></div>
+<div class="row"><span>إلغاء تكليف</span><b id="tkL"></b></div>
+<small>دوس على النوع تشوف الأيام اللي أخدتها</small><div class="chips" id="used"></div><div id="dates"></div></div>
+<div class="box"><h2>نظام الوردية</h2>
+<div class="row"><label for="sys">نظامك</label><select id="sys"><option value="">اختار</option><option value="20">20 عمل و10 راحة</option><option value="10">10 عمل و5 راحة</option><option value="c">نظام على مزاجي</option></select></div>
+<div id="custom"><div class="row"><label>عمل <input type="number" id="w" min="1"></label><label>راحة <input type="number" id="o" min="0"></label></div>
+<div class="row"><label for="mode">التقسيم</label><select id="mode"><option value="alt">نوبة نهاري ونوبة ليلي</option><option value="half">نص ونص في نفس النوبة</option></select></div></div>
+<div class="row"><label for="start">أول يوم شغل في ورديتك</label><input type="date" id="start"></div>
+<div class="row"><label for="first">بتبدأ بإيه</label><select id="first"><option value="N">نهاري</option><option value="L">ليلي</option></select></div></div>
+<button id="saveBtn" style="width:100%;margin-top:12px;background:#1f8a6d;color:#fff;font-weight:800">حفظ</button>
+<div id="saved" role="status" style="text-align:center"></div>
+<div id="welcome" style="position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px;text-align:center"><h1>أهلاً بيك</h1><input id="wname" placeholder="ادخل اسمك" aria-label="ادخل اسمك"><button id="enter" style="background:#1c2756;color:#fff;font-weight:800">دخول</button></div>
+<footer>ورديتي - ShiftMate</footer>
+<dialog id="dlg"><b id="dt"></b><div id="info"></div>
+<button data-l="ca">إجازة عارضة</button><button data-l="an">إجازة اعتيادي</button><button data-l="bd">بدل راحات</button><button data-l="tk">إلغاء تكليف</button><button data-l="">إلغاء الإجازة</button>
+<div class="chips">تعديل اليوم: <button data-o="N">نهاري</button><button data-o="L">ليلي</button><button data-o="R">راحة</button><button data-o="">رجّع الأصلي</button></div>
+<textarea id="note" rows="2" aria-label="ملاحظة" placeholder="اكتب ملاحظة على اليوم ده" style="width:100%;margin-top:8px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+<button id="hol"></button><button id="close">إغلاق</button></dialog>
+<script>
+const $=id=>document.getElementById(id),NM={N:'نهاري',L:'ليلي',R:'راحة',B:'ن+ل'},LV={ca:'عارضة',an:'اعتيادي',bd:'بدل راحات',tk:'إلغاء تكليف'};
+let S={start:'',sys:'',first:'N',w:7,o:3,mode:'alt',ov:{},ca:7,an:21,bal:{},notes:{},bd:0,leave:{},hol:{}};
+[['01-07','عيد الميلاد'],['01-25','عيد الشرطة و25 يناير'],['03-09','عيد الفطر'],['03-10','عيد الفطر'],['03-11','عيد الفطر'],['04-25','تحرير سيناء'],['05-01','عيد العمال'],['05-03','شم النسيم'],['05-15','وقفة عرفات'],['05-16','عيد الأضحى'],['05-17','عيد الأضحى'],['05-18','عيد الأضحى'],['06-06','رأس السنة الهجرية'],['06-30','30 يونيو'],['07-23','23 يوليو'],['08-14','المولد النبوي'],['10-06','6 أكتوبر']].forEach(([d,n])=>S.hol['2027-'+d]=n);
+const load=()=>{let v;try{v=window.FreeApp&&FreeApp.store.get('shift')}catch(e){}try{v=v||localStorage.getItem('shift');Object.assign(S,typeof v==='string'?JSON.parse(v):v||{})}catch(e){}};
+const put=()=>{const v=JSON.stringify(S);let ok=false;try{localStorage.setItem('shift',v);ok=localStorage.getItem('shift')===v}catch(e){}try{if(window.FreeApp){FreeApp.store.set('shift',v);ok=!!FreeApp.store.get('shift')}}catch(e){}return ok};
+load();
+if(!S.sys)S.start='';
+const save=()=>{put();draw()};
+const iso=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10);
+const now=new Date(),T=iso(now.getFullYear(),now.getMonth(),now.getDate());
+let y=now.getFullYear(),m=now.getMonth(),sel,pick='';
+const custom=k=>{const w=+S.w,o=+S.o,i=Math.round((Date.parse(k)-Date.parse(S.start))/864e5),f=S.first,x=f==='N'?'L':'N';if(!S.start||w<1)return{s:'',d:false};const P=S.mode==='alt'?2*(w+o):w+o,q=(i%P+P)%P;if(S.mode==='alt'){const b=f==='N'?w+o-1:w+o+1;return{s:q<w?f:q>=b&&q<b+w?x:'R',d:o>0&&(f==='N'?q===w-1||q===b+w:q===w||q===b+w-1)}}const h=Math.ceil(w/2);return{s:q<h?f:q<w?x:'R',d:o>0&&q===((w>1?x:f)==='N'?w-1:w)}};
+const base=k=>{if(S.sys==='c')return custom(k).s;const n=+S.sys;if(!n||!S.start)return'';const len=n*1.5,i=Math.round((Date.parse(k)-Date.parse(S.start))/864e5),p=(i%len+len)%len;if(n===20&&S.first==='N'){const q=(i%30+30)%30;return q<9?'N':q===9?'B':q<19?'L':'R'}if(n===10){const q=(i%30+30)%30,o=S.first==='N'?14:16;return q<10?S.first:q>=o&&q<o+10?(S.first==='N'?'L':'N'):'R'}return p>=n?'R':p<n/2?S.first:S.first==='N'?'L':'N'};
+const label=k=>S.leave[k]?LV[S.leave[k]]:NM[shift(k)]||'';
+const shift=k=>S.ov[k]||base(k);
+const down=k=>{if(!S.start||S.ov[k])return false;if(S.sys==='c')return custom(k).d;const q=((Math.round((Date.parse(k)-Date.parse(S.start))/864e5))%30+30)%30,d=S.first==='N';return S.sys==='10'?(d?q===9||q===24:q===10||q===25):S.sys==='20'&&d&&q===19};
+const FIX={'01-07':'عيد الميلاد','01-25':'عيد الشرطة و25 يناير','04-25':'تحرير سيناء','05-01':'عيد العمال','06-30':'30 يونيو','07-23':'23 يوليو','10-06':'6 أكتوبر'};
+const H=k=>S.hol[k]??(k.startsWith('2027')?'':FIX[k.slice(5)]||'');
+const bal=(t,yr)=>S.bal[yr]?.[t]??S[t];
+const left=t=>bal(t,y)-Object.entries(S.leave).filter(([k,v])=>v===t&&k.startsWith(y+'-')).length;
+const fmt=(k,o)=>new Date(k).toLocaleDateString('ar-EG-u-nu-latn',{...o,timeZone:'UTC'});
+function draw(){
+if(S.sys==='20')S.first='N';$('first').disabled=S.sys==='20';
+$('today').textContent=!shift(T)?'اختار نظامك وأول يوم شغل من الإعدادات':'النهارده: '+label(T)+(H(T)?' ('+H(T)+')':'');
+$('month').textContent=fmt(iso(y,m,1),{month:'long',year:'numeric'});
+let h=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'].map(x=>'<small>'+x+'</small>').join('');
+h+='<i></i>'.repeat((new Date(Date.UTC(y,m,1)).getUTCDay()+1)%7);
+for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(y,m,d);
+h+=`<button class="d ${S.leave[k]?'V '+S.leave[k]:down(k)?'D':shift(k)}${H(k)?' h':''}${k===T?' t':''}" data-k="${k}">${d}${S.notes[k]?' 📝':''}<span>${label(k)}${down(k)?'<br><b>نزول</b>':''}${H(k)?'<em>رسمية</em>':''}</span></button>`}
+$('cal').innerHTML=h;const p=iso(y,m,1).slice(0,7);let l='';for(let d=1;d<=31;d++){const k=p+'-'+String(d).padStart(2,'0');if(H(k))l+='<div>'+d+': '+H(k)+'</div>'}$('hl').innerHTML=l;const c={n:0,l:0,r:0,v:0};for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(y,m,d),s=shift(k);if(S.leave[k])c.v++;else if(s==='N')c.n++;else if(s==='L')c.l++;else if(s==='B'){c.n++;c.l++}else if(s==='R')c.r++}$('sum').innerHTML=[['نهاري',c.n],['ليلي',c.l],['راحة',c.r],['إجازات',c.v]].map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('');$('yr').textContent=y;{const days=t=>Object.keys(S.leave).filter(k=>S.leave[k]===t&&k.startsWith(y+'-')).sort();$('used').innerHTML=['ca','an','bd','tk'].map(t=>'<button data-u="'+t+'">'+LV[t]+' ('+days(t).length+')</button>').join('');$('dates').innerHTML=pick?'<b>'+LV[pick]+':</b>'+(days(pick).map(k=>'<div>'+fmt(k,{weekday:'long',day:'numeric',month:'long'})+'</div>').join('')||'<div>مفيش أيام</div>'):''}$('sm').textContent=$('month').textContent;document.documentElement.dataset.theme=S.theme||'';{const c={n:0,l:0,r:0,ca:0,an:0,bd:0,tk:0};for(let t=Date.UTC(y,0,1);t<Date.UTC(y+1,0,1);t+=864e5){const k=new Date(t).toISOString().slice(0,10),s=shift(k);if(S.leave[k])c[S.leave[k]]++;else if(s==='N')c.n++;else if(s==='L')c.l++;else if(s==='B'){c.n++;c.l++}else if(s==='R')c.r++}$('ysum').innerHTML=[['نهاري',c.n],['ليلي',c.l],['راحة',c.r],['عارضة',c.ca],['اعتيادي',c.an],['بدل راحات',c.bd],['إلغاء تكليف',c.tk]].map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('')}$('hello').textContent='أهلاً '+(S.name||'');$('name').hidden=!!S.name;$('welcome').classList.toggle('off',!!S.name);for(const v of['main','N','L'])if(S[v])document.documentElement.style.setProperty('--'+v,S[v]);
+for(const t of['ca','an']){$(t).value=bal(t,y);$(t+'L').textContent='الباقي: '+left(t);{const tot=bal(t,y),u=tot-left(t);$(t+'L').style.color=left(t)<=0||u*3>=tot*2?'#e0102f':u*3>=tot?'#d99a00':'#1f9d55'}}
+$('bdL').textContent=Object.entries(S.leave).filter(([k,v])=>v==='bd'&&k.startsWith(y+'-')).length+' يوم';
+$('tkL').textContent=Object.entries(S.leave).filter(([k,v])=>v==='tk'&&k.startsWith(y+'-')).length+' يوم';
+for(const f of['sys','start','first','w','o','mode','name'])$(f).value=S[f]||'';$('custom').hidden=S.sys!=='c';
+}
+function open(k){sel=k;$('note').value=S.notes[k]||'';$('dt').textContent=fmt(k,{weekday:'long',day:'numeric',month:'long'});
+$('info').textContent=label(k)+(down(k)?'، يوم النزول':'')+(H(k)?'، إجازة رسمية: '+H(k):'');
+$('hol').textContent=H(k)?'شيل الإجازة الرسمية':'علّم كإجازة رسمية';$('dlg').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.k)open(d.k);
+else if(d.o!==undefined){d.o?S.ov[sel]=d.o:delete S.ov[sel];if(d.o==='R')delete S.leave[sel];$('dlg').close();save()}
+else if(d.l!==undefined){
+if(d.l){if(!shift(sel)){$('info').textContent='اختار نظامك وأول يوم شغل الأول.';return}if(shift(sel)==='R'&&!down(sel)&&b.dataset.sure!==sel){b.dataset.sure=sel;$('info').textContent='ده يوم راحة، لو متأكد دوس تاني.';return}
+let t=d.l;const off=H(sel)||new Date(sel).getUTCDay()===5;if(off&&(t==='ca'||t==='an'))t='tk';if(t==='tk'&&!off){$('info').textContent='إلغاء التكليف للجمعة والإجازات الرسمية بس.';return}
+if(t!=='tk'&&t!=='bd'&&S.leave[sel]!==t&&bal(t,sel.slice(0,4))-Object.entries(S.leave).filter(([k,v])=>v===t&&k.startsWith(sel.slice(0,4))).length<=0){$('info').textContent='رصيد '+LV[t]+' خلص.';return}
+S.leave[sel]=t}else delete S.leave[sel];
+$('dlg').close();save()}
+else if(b.id==='hol'){S.hol[sel]=H(sel)?'':'إجازة رسمية';$('dlg').close();save()}
+else if(b.id==='saveBtn'){$('saved').textContent=put()?'تم الحفظ ✓':'الحفظ مش شغال: التخزين مقفول في التطبيق ده'}
+else if(b.id==='close')$('dlg').close();
+else if(b.id==='prev'||b.id==='next'){m+=b.id==='next'?1:-1;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()}});
+for(const t of['ca','an'])$(t).onchange=e=>{(S.bal[y]||(S.bal[y]={}))[t]=Math.max(0,+e.target.value||0);save()};
+for(const f of['sys','start','first','w','o','mode','name'])$(f).onchange=e=>{S[f]=e.target.value;save()};
+const COL={N:'#ffd36b',L:'#2b3a80',R:'#e3e9ef',B:'#c98f3a',V:'#1f8a6d',ca:'#00897b',an:'#7b1fa2',bd:'#d81b60',tk:'#795548',D:'#aab6ee'};
+$('share').onclick=()=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=700;c.height=780;g.fillStyle='#fff';g.fillRect(0,0,700,780);g.textAlign='center';g.direction='rtl';
+const text=(t,x,y,f,col)=>{g.font=f+' Cairo,Tahoma,sans-serif';g.fillStyle=col;g.fillText(t,x,y)};
+text('ورديتي - '+fmt(iso(y,m,1),{month:'long',year:'numeric'}),350,50,'bold 32px','#14233a');
+['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'].forEach((n,i)=>text(n,650-i*100,95,'18px','#5c6b80'));
+const off=(new Date(Date.UTC(y,m,1)).getUTCDay()+1)%7;
+for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(y,m,d),n=off+d-1,x=603-(n%7)*100,top=110+Math.floor(n/7)*105,s=S.leave[k]?'V':down(k)?'D':shift(k),ink=s==='L'||s==='V'||s==='B'?'#fff':'#14233a';
+g.fillStyle=COL[S.leave[k]||s]||'#eee';g.fillRect(x,top,94,99);if(H(k)){g.strokeStyle='#e0102f';g.lineWidth=5;g.strokeRect(x+2,top+2,90,95)}
+text(d,x+47,top+30,'bold 24px',ink);text(label(k),x+47,top+58,'15px',ink);if(down(k))text('نزول',x+47,top+80,'bold 15px',ink)}
+text('ورديتي - ShiftMate',350,765,'14px','#99a');
+const url=c.toDataURL('image/png');if(window.FreeApp){FreeApp.shareFile('shift.png','image/png',url)}else{$('pic').src=url;$('pic').hidden=false;c.toBlob(b=>{try{const f=new File([b],'shift.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{})}catch(e){}})}};
+$('find').onchange=e=>{const k=e.target.value;if(!k){$('found').textContent='';return}y=+k.slice(0,4);m=+k.slice(5,7)-1;draw();$('found').textContent=fmt(k,{weekday:'long',day:'numeric',month:'long'})+': '+(label(k)||'اختار نظامك وأول يوم شغل الأول')+(down(k)?'، يوم النزول':'')+(H(k)?' ('+H(k)+')':'')};
+const col=document.createElement('div');col.className='box';
+[['main','لون التطبيق',['#1c2756','#0f6b5c','#8a1f4b','#5b2a86','#222222']],['N','لون النهاري',['#ffd36b','#ffb088','#a8e6a1','#9fdcf5','#f7b6d2']],['L','لون الليلي',['#2b3a80','#0f5e54','#6b1e3c','#4a2470','#333a45']]].forEach(([key,title,list])=>{const h=document.createElement('div'),r=document.createElement('div');h.textContent=title;r.className='chips';list.forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label',title+' '+c);b.onclick=()=>{S[key]=c;COL[key]=c;save()};r.append(b)});col.append(h,r)});
+for(const v of['N','L'])if(S[v])COL[v]=S[v];
+col.dataset.p=2;const th=document.createElement('select');th.setAttribute('aria-label','الوضع');[['','الوضع: تلقائي'],['light','الوضع النهاري'],['dark','الوضع الليلي']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;th.append(o)});th.value=S.theme||'';th.onchange=()=>{S.theme=th.value;save()};col.append(th);
+const bk=document.createElement('button'),lb=document.createElement('label'),fi=document.createElement('input'),ms=document.createElement('div');
+bk.textContent='اعمل نسخة احتياطية';bk.style.width='100%';lb.textContent='استرجاع نسخة: ';fi.type='file';fi.accept='.json,application/json';fi.style.maxWidth='100%';lb.append(fi);
+bk.onclick=()=>{const name='wardyati-backup-'+T+'.json',url='data:application/json;base64,'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));if(window.FreeApp){FreeApp.saveFile(name,'application/json',url);ms.textContent='هتلاقيها في Downloads: '+name}else{const a=document.createElement('a');a.href=url;a.download=name;a.click()}};
+fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!d.leave||!d.ov)throw 0;Object.assign(S,d);for(const v of['N','L'])if(S[v])COL[v]=S[v];th.value=S.theme||'';save();ms.textContent='تم الاسترجاع ✓'}catch(e){ms.textContent='الملف ده مش نسخة احتياطية'}fi.value=''};rd.readAsText(f)};
+col.append(bk,lb,ms);
+const rs=document.createElement('button');rs.textContent='إعادة ضبط الإعدادات';rs.style.cssText='width:100%;margin-top:10px;color:#e0102f;border-color:#e0102f';
+rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='دوس تاني للتأكيد';return}Object.assign(S,{sys:'',start:'',first:'N',w:7,o:3,mode:'alt',N:'',L:'',main:'',theme:''});put();location.reload()};
+col.append(rs);
+$('saveBtn').before(col);
+const train='https://obs.enr.gov.eg/o-city/obs/enr/railway/ar/booktickets',tb=()=>{const b=document.createElement('a');b.textContent='🚆 احجز تذكرة قطر ↗';b.href=train;b.onclick=e=>{if(window.FreeApp){e.preventDefault();FreeApp.open(train)}};b.style.cssText='display:block;text-align:center;margin-top:10px;color:#2f7de1;font-weight:800;text-decoration:underline';return b},t1=tb();t1.dataset.p=0;$('hl').after(t1);$('close').before(tb());
+$('used').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.u;draw()}};
+$('note').oninput=e=>{const v=e.target.value;v.trim()?S.notes[sel]=v:delete S.notes[sel];put()};$('dlg').onclose=()=>draw();
+$('now').onclick=()=>{y=+T.slice(0,4);m=+T.slice(5,7)-1;draw()};
+$('yprev').onclick=()=>{y--;draw()};$('ynext').onclick=()=>{y++;draw()};
+$('enter').onclick=()=>{const v=$('wname').value.trim();if(v){S.name=v;save()}};
+$('hello').onclick=()=>{$('name').hidden=false;$('name').focus()};
+const bx=document.querySelectorAll('.box'),nav=document.createElement('nav');
+[[bx[0],$('month').parentElement,$('cal'),$('hl')],[bx[1],bx[2],$('share'),$('pic')],[bx[3],$('saveBtn'),$('saved')]].forEach((g,i)=>g.forEach(el=>el.dataset.p=i));
+const tab=i=>{document.querySelectorAll('[data-p]').forEach(el=>el.classList.toggle('off',el.dataset.p!=i));[...nav.children].forEach((b,j)=>b.classList.toggle('on',j==i))};
+['📅 التقويم','🌴 الإجازات','⚙️ الإعدادات'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>tab(i);nav.append(b)});
+bx[2].id='balbox';$('share').before(bx[2]);
+document.body.append(nav);tab(S.sys&&S.start?0:2);
+const VER=1;
+const web=typeof location!=='undefined'&&location.protocol==='https:';
+if(web&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const um=document.createElement('div'),ub=document.createElement('button');ub.textContent='🔄 ابحث عن تحديث';ub.style.cssText='width:100%;margin-top:12px';um.style.textAlign='center';ub.dataset.p=um.dataset.p=2;$('saveBtn').before(ub);$('saveBtn').before(um);ub.classList.toggle('off',!!(S.sys&&S.start));um.classList.toggle('off',!!(S.sys&&S.start));
+const check=manual=>{if(!window.fetch)return;if(manual)um.textContent='بيدور...';fetch('https://ahmedabdol.github.io/ShiftMate/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.version>VER){const a=$('upd');a.href=web?'#':j.url;a.hidden=false;a.onclick=e=>{e.preventDefault();if(web)location.reload();else if(window.FreeApp)FreeApp.open(j.url);else window.open(j.url,'_blank')};if(manual)um.textContent='في تحديث، دوس على الشريط اللي في صفحة التقويم'}else if(manual)um.textContent='انت على آخر نسخة ✓'}).catch(()=>{if(manual)um.textContent='مش عارف أتأكد، شوف النت'})};
+ub.onclick=()=>check(true);check(false);
+draw();
+if(!window.FreeApp)window.addEventListener('freeappready',()=>{load();draw()},{once:true});
+</script>
+</body>
+</html>
