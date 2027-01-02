@@ -153,6 +153,9 @@ body[data-skin=bento] #hero{background:#3b2a1a!important;color:#fff;border:0}bod
 body[data-skin=bento] nav,body[data-skin=bento] dialog{background:#fffaf2;color:#3b2a1a}
 #cal[data-skin=bento]{background:#fffaf2;column-gap:7px!important;row-gap:7px}#cal[data-skin=bento] .d{border:0!important;border-radius:6px!important;box-shadow:3px 3px 0 #3b2a1a!important}
 #cal[data-skin=bento] .N{background:#ff922b!important}#cal[data-skin=bento] .L{background:#5f3dc4!important}#cal[data-skin=bento] .R{background:#efe3d0!important;color:#3b2a1a!important}#cal[data-skin=bento] .D{background:#2b8a3e!important}
+.ns{display:inline-block;margin-top:2px;background:#14233a;color:#ffd36b!important;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 4px;line-height:1.3}.d.ns{outline:2px dashed #ffd36b;outline-offset:-3px}
+#cal[data-skin=grid] .d.D{background:#ffffff!important;color:#141d4a!important;box-shadow:inset 0 0 0 3px #5365c4}
+#cal .d.L.nst{background:#8d9cf5!important;color:#0b1033!important;box-shadow:inset 0 0 0 3px #ffffff!important}
 </style>
 </head>
 <body>
@@ -211,7 +214,7 @@ o.bal={};for(const[y,b]of Object.entries(obj(d.bal)))if(/^\d{4}$/.test(y)&&b&&ty
 o.temps=(Array.isArray(d.temps)?d.temps:[]).filter(p=>p&&dt(p.start)&&dt(p.end)).slice(0,50).map(p=>({start:p.start,end:p.end,w:num(p.w,60),o:num(p.o,60),first:p.first==='L'?'L':'N',mode:p.mode==='half'?'half':'alt'}));
 o.changes=(Array.isArray(d.changes)?d.changes:[]).filter(c=>c&&dt(c.from)).slice(0,50).map(c=>({sys:['10','20','c'].includes(c.sys)?c.sys:'10',w:num(c.w,60),o:num(c.o,60),first:c.first==='L'?'L':'N',mode:c.mode==='half'?'half':'alt',from:c.from,to:dt(c.to),start:c.from}));
 o.periods=(Array.isArray(d.periods)?d.periods:[]).filter(p=>p&&dt(p.from)&&dt(p.to)&&p.to>=p.from).slice(0,50).map(p=>({from:p.from,to:p.to,ca:num(p.ca),an:num(p.an)}));
-o.skin=['','grid','dots','glass','bento','wave'].includes(d.skin)?d.skin:'';o.theme=['','light','dark'].includes(d.theme)?d.theme:'';
+o.skin=['','grid','dots','glass','bento','wave'].includes(d.skin)?d.skin:'';o.lc={};for(const[k,v]of Object.entries(obj(d.lc)))if(LEAVE.includes(k)&&HEX.test(v))o.lc[k]=v;o.theme=['','light','dark'].includes(d.theme)?d.theme:'';
 for(const k of['N','L','main'])if(HEX.test(d[k]||''))o[k]=d[k];
 o.shOpen=num(d.shOpen,9999);if(/^\d{4}-\d{2}$/.test(d.shFrom||''))o.shFrom=d.shFrom;if(dt(d.shBase))o.shBase=d.shBase;
 o.seen=Number.isFinite(+d.seen)?+d.seen:undefined;o.news=Number.isFinite(+d.news)?+d.news:undefined;return o};
@@ -237,7 +240,11 @@ const ref=()=>{const p=curP();return!p?y+'-01-01':T>=p.from&&T<=p.to?T:p.from};
 const base=k=>{const C=cfg(k);const tp=temp(k);if(tp)return custom(k,tp).s;if(C.sys==='c')return custom(k,C).s;const n=+C.sys;if(!n||!C.start)return'';const len=n*1.5,i=Math.round((Date.parse(k)-Date.parse(C.start))/864e5),p=(i%len+len)%len;if(n===20&&C.first==='N'){const q=(i%30+30)%30;return q<9?'N':q===9?'B':q<19?'L':'R'}if(n===10){const q=(i%30+30)%30,o=C.first==='N'?14:16;return q<10?C.first:q>=o&&q<o+10?(C.first==='N'?'L':'N'):'R'}return p>=n?'R':p<n/2?C.first:C.first==='N'?'L':'N'};
 const label=k=>S.leave[k]?LV[S.leave[k]]:NM[shift(k)]||'';
 const shift=k=>S.ov[k]||base(k);
-const down=k=>{const C=cfg(k);if(S.ov[k])return false;const p=temp(k);if(p)return custom(k,p).d;if(!C.start)return false;if(C.sys==='c')return custom(k,C).d;const q=((Math.round((Date.parse(k)-Date.parse(C.start))/864e5))%30+30)%30,d=C.first==='N';return C.sys==='10'?(d?q===9||q===24:q===10||q===25):C.sys==='20'&&d&&q===19};
+const nstart=k=>{if(S.leave[k])return false;const a=shift(k);if(a==='B')return true;if(a!=='L')return false;const q=shift(new Date(Date.parse(k)-864e5).toISOString().slice(0,10));return q!=='L'&&q!=='B'};
+const rawDown=k=>{const C=cfg(k);if(S.ov[k])return false;const p=temp(k);if(p)return custom(k,p).d;if(!C.start)return false;if(C.sys==='c')return custom(k,C).d;const q=((Math.round((Date.parse(k)-Date.parse(C.start))/864e5))%30+30)%30,d=C.first==='N';return C.sys==='10'?(d?q===9||q===24:q===10||q===25):C.sys==='20'&&d&&q===19};
+const down=k=>{if(S.leave[k])return false;if(rawDown(k))return true;
+for(let j=1;j<=4;j++){const d=new Date(Date.parse(k)+j*864e5).toISOString().slice(0,10);if(!S.leave[d])return false;if(rawDown(d))return true}return false};
+
 const FIX={'01-07':'عيد الميلاد','01-25':'عيد الشرطة و25 يناير','04-25':'تحرير سيناء','05-01':'عيد العمال','06-30':'30 يونيو','07-23':'23 يوليو','10-06':'6 أكتوبر'};
 const H=k=>S.hol[k]??(k.startsWith('2027')?'':FIX[k.slice(5)]||'');
 const bal=(t,yr)=>S.bal[yr]?.[t]??S[t];
@@ -250,7 +257,7 @@ $('month').textContent=fmt(iso(y,m,1),{month:'long',year:'numeric'});
 let h=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'].map(x=>'<small>'+x+'</small>').join('');
 h+='<i></i>'.repeat((new Date(Date.UTC(y,m,1)).getUTCDay()+1)%7);
 for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(y,m,d);
-h+=`<button class="d ${S.leave[k]?'V '+S.leave[k]:down(k)?'D':shift(k)}${H(k)?' h':''}${k===T?' t':''}" data-k="${k}">${d}${S.notes[k]?' 📝':''}<span>${label(k)}${down(k)?'<br><b>نزول</b>':''}${H(k)?'<em>رسمية</em>':''}</span></button>`}
+h+=`<button class="d ${S.leave[k]?'V '+S.leave[k]:down(k)?'D':shift(k)}${H(k)?' h':''}${k===T?' t':''}${nstart(k)&&shift(k)==='L'?' nst':''}" data-k="${k}">${d}${S.notes[k]?' 📝':''}<span>${label(k)}${down(k)?'<br><b>نزول</b>':''}${nstart(k)?'<br><b class="ns">بداية ليلي</b>':''}${H(k)?'<em>رسمية</em>':''}</span></button>`}
 $('cal').innerHTML=h;const p=iso(y,m,1).slice(0,7);let l='';for(let d=1;d<=31;d++){const k=p+'-'+String(d).padStart(2,'0');if(H(k))l+='<div>'+d+': '+esc(H(k))+'</div>'}$('hl').innerHTML=l;const c={n:0,l:0,r:0,v:0};for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(y,m,d),s=shift(k);if(S.leave[k])c.v++;else if(s==='N')c.n++;else if(s==='L')c.l++;else if(s==='B'){c.n++;c.l++}else if(s==='R')c.r++}$('sum').innerHTML=[['نهاري',c.n],['ليلي',c.l],['راحة',c.r],['إجازات',c.v]].map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('');$('yr').textContent=y;$('tlist').innerHTML=(S.temps||[]).map((p,i)=>'<div class="row"><span>'+esc(p.w)+' و'+esc(p.o)+': من '+esc(p.start)+' لحد '+esc(p.end)+'</span><button data-del="'+i+'">مسح</button></div>').join('');{const day=i=>new Date(Date.parse(T)+i*864e5).toISOString().slice(0,10),off=k=>!!S.leave[k]||shift(k)==='R',find=f=>{for(let i=0;i<=90;i++)if(f(day(i)))return i;return -1};let t='';if(shift(T)){if(down(T))t='🎉 النهارده نزول';else if(off(T)){const n=find(k=>!off(k));if(n>0)t='🏠 فاضل على العودة: '+n+' يوم'}else{let n=find(down);if(n>0){let j=S.leave[day(n)]?n:n-1,c=0;while(j>0&&S.leave[day(j)]){j--;c++}n-=c;if(n<=0)t='🎉 النهارده نزول'}if(n>0)t='⏳ فاضل على النزول: '+n+' يوم'}}$('count').textContent=t}{const days=t=>Object.keys(S.leave).filter(k=>S.leave[k]===t&&k.startsWith(y+'-')).sort();$('used').innerHTML=['ca','an','bd','tk','sk','ab'].map(t=>'<button data-u="'+t+'">'+LV[t]+' ('+days(t).length+')</button>').join('');$('dates').innerHTML=pick?'<b>'+LV[pick]+':</b>'+(days(pick).map(k=>'<div>'+fmt(k,{weekday:'long',day:'numeric',month:'long'})+'</div>').join('')||'<div>مفيش أيام</div>'):''}$('sm').textContent=$('month').textContent;document.documentElement.dataset.theme=S.theme||'';{const c={n:0,l:0,r:0,ca:0,an:0,bd:0,tk:0,sk:0,ab:0};for(let t=Date.UTC(y,0,1);t<Date.UTC(y+1,0,1);t+=864e5){const k=new Date(t).toISOString().slice(0,10),s=shift(k);if(S.leave[k])c[S.leave[k]]++;else if(s==='N')c.n++;else if(s==='L')c.l++;else if(s==='B'){c.n++;c.l++}else if(s==='R')c.r++}$('ysum').innerHTML=[['نهاري',c.n],['ليلي',c.l],['راحة',c.r],['عارضة',c.ca],['اعتيادي',c.an],['بدل راحات',c.bd],['إلغاء تكليف',c.tk],['مرضي',c.sk],['غياب',c.ab]].map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('')}$('hello').textContent='أهلاً '+(S.name||'');$('name').hidden=!!S.name;$('welcome').classList.toggle('off',!!S.name);for(const v of['main','N','L'])if(S[v])document.documentElement.style.setProperty('--'+v,S[v]);
 for(const t of['ca','an']){$(t).value=inP(ref())?inP(ref())[t]:bal(t,y);$(t+'L').textContent='الباقي: '+left(t);{const tot=inP(ref())?inP(ref())[t]:bal(t,y),u=tot-left(t);$(t+'L').style.color=left(t)<=0||u*3>=tot*2?'#e0102f':u*3>=tot?'#d99a00':'#1f9d55'}}
 $('bdL').textContent=Object.entries(S.leave).filter(([k,v])=>v==='bd'&&k.startsWith(y+'-')).length+' يوم';
@@ -299,7 +306,7 @@ bk.onclick=()=>{const name='wardyati-backup-'+T+'.json',url='data:application/js
 fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();if(f.size>2e6){ms.textContent='الملف كبير أوي';fi.value='';return}rd.onload=()=>{try{const d=cleanBackup(JSON.parse(rd.result));Object.assign(S,d);for(const v of['N','L'])if(S[v])COL[v]=S[v];th.value=S.theme||'';save();ms.textContent='تم الاسترجاع ✓'}catch(e){ms.textContent='الملف ده مش نسخة احتياطية'}fi.value=''};rd.readAsText(f)};
 col.append(bk,lb,ms);
 const rs=document.createElement('button');rs.textContent='إعادة ضبط الإعدادات';rs.style.cssText='width:100%;margin-top:10px;color:#e0102f;border-color:#e0102f';
-rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='دوس تاني للتأكيد';return}Object.assign(S,{sys:'',start:'',first:'N',w:7,o:3,mode:'alt',N:'',L:'',main:'',theme:'',temps:[],changes:[],skin:''});put();location.reload()};
+rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='دوس تاني للتأكيد';return}Object.assign(S,{sys:'',start:'',first:'N',w:7,o:3,mode:'alt',N:'',L:'',main:'',theme:'',temps:[],changes:[],skin:'',lc:{}});put();location.reload()};
 col.append(rs);
 $('saveBtn').before(col);
 const train='https://obs.enr.gov.eg/o-city/obs/enr/railway/ar/booktickets',tb=()=>{const b=document.createElement('a');b.textContent='🚆 احجز تذكرة قطر ↗';b.href=train;b.onclick=e=>{if(window.FreeApp){e.preventDefault();FreeApp.open(train)}};b.style.cssText='display:block;text-align:center;margin-top:10px;color:#2f7de1;font-weight:800;text-decoration:underline';return b},t1=tb();t1.dataset.p=0;$('hl').after(t1);$('close').before(tb());
@@ -333,7 +340,7 @@ const tab=i=>{document.querySelectorAll('[data-p]').forEach(el=>el.classList.tog
 ['📅 التقويم','🌴 الإجازات','⚙️ الإعدادات'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>tab(i);nav.append(b)});
 bx[2].id='balbox';$('share').before(bx[2]);
 document.body.append(nav);tab(S.sys&&S.start?0:2);
-const VER=9;
+const VER=10;
 const web=typeof location!=='undefined'&&location.protocol==='https:';
 if(web&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const um=document.createElement('div'),ub=document.createElement('button');ub.textContent='🔄 ابحث عن تحديث';ub.style.cssText='width:100%;margin-top:12px';um.style.textAlign='center';ub.dataset.p=um.dataset.p=2;$('saveBtn').before(ub);$('saveBtn').before(um);ub.classList.toggle('off',!!(S.sys&&S.start));um.classList.toggle('off',!!(S.sys&&S.start));
@@ -359,31 +366,7 @@ col.prepend(Object.assign(document.createElement('h2'),{textContent:'الألو�
 const old=draw;draw=function(){old();for(const t of['ca','an']){const tot=inP(ref())?inP(ref())[t]:bal(t,y),f=tot?Math.max(0,left(t))/tot:0,b=$(t+'B');b.style.width=f*100+'%';b.style.background=$(t+'L').style.color}};
 draw();
 
-{const box=document.createElement('details');box.className='box';box.dataset.p=1;
-box.innerHTML='<summary>⏱️ السهرات</summary><b id="shM"></b><div id="shR"></div><button id="shE" style="width:100%">تعديل السهرات المترحلة</button><div class="row" id="shW" hidden><input type="number" id="shO" aria-label="السهرات المترحلة"><button id="shS">حفظ</button></div>';
-$('balbox').after(box);box.classList.toggle('off',$('balbox').classList.contains('off'));
-let carried=0;
-const add=(k,n)=>new Date(Date.parse(k)+n*864e5).toISOString().slice(0,10);
-const works=k=>{const a=shift(k),q=shift(add(k,-1));return a==='N'||a==='B'||q==='L'||q==='B'};
-const day=k=>{const p=add(k,-1),a=shift(k),q=shift(p),fri=new Date(k).getUTCDay()===5,hol=!!H(k),free=fri||hol,v=S.leave[k]&&a!=='L'?S.leave[k]:q==='L'?S.leave[p]:null;
-if(v==='ca')return['إجازة عارضة',-1];if(v==='an')return['إجازة اعتيادي',-1];if(v==='bd')return['بدل راحات',-2];if(v)return[LV[v],0];
-if(a==='N'||a==='B'||q==='L')return fri?['جمعة شغل',3]:hol?['إجازة رسمية شغل',3]:['يوم شغل',1];
-if(q==='B')return free?['ليلة ن+ل يوم جمعة أو رسمية',2]:['ليلة ن+ل (مخصومة)',0];
-return free?['جمعة أو رسمية في الراحة',0]:['يوم راحة',-2]};
-const len=()=>{const C=cfg(T);return C.sys==='20'?30:C.sys==='10'?15:Math.max(1,(+C.w||0)+(+C.o||0))};
-const cycles=()=>{const out=[],n=len();for(let k=S.shBase;k<=T||!out.length;k=add(k,n)){const days=Array.from({length:n},(_,i)=>add(k,i));out.push({from:k,to:days[n-1],days})}return out};
-const sum=c=>c.days.reduce((t,k)=>t+day(k)[1],0);
-const base=()=>{const n=len(),C=cfg(T),a=add(C.start,C.first==='L'?1:0);return add(a,Math.floor((Date.parse(T)-Date.parse(a))/864e5/n)*n)};
-const render=()=>{if(!shift(T)){$('shM').textContent='';$('shR').textContent='اختار نظامك وأول يوم شغل الأول';return}
-const C=cfg(T),key=['v2',C.sys,C.start,C.first,C.w,C.o].join('|');if(!S.shBase||S.shKey!==key){S.shBase=base();S.shKey=key;put()}
-const all=cycles();let i=all.findIndex(c=>c.from<=T&&T<=c.to);if(i<0)i=0;const c=all[i];carried=all.slice(0,i).reduce((t,x)=>t+sum(x),+S.shOpen||0);const g={};
-c.days.forEach(k=>{const[n,v]=day(k),id=n+'|'+v;g[id]=(g[id]||0)+1});
-const f=k=>fmt(k,{day:'numeric',month:'long'}),row=(a,b,cl)=>'<div class="row"><span>'+a+'</span><b dir="ltr"'+(cl?' style="color:'+cl+'"':'')+'>'+b+'</b></div>';
-$('shM').textContent='من '+f(c.from)+' لحد '+f(c.to);
-$('shR').innerHTML=row('مترحل من قبل',carried)+Object.entries(g).map(([id,n])=>{const[name,v]=id.split('|');return row(name+': '+n+' × '+Math.abs(+v),(+v>0?'+':+v<0?'−':'')+Math.abs(n*v),+v>0?'#1f9d55':+v<0?'#e0102f':'')}).join('')+row('<b>الرصيد بعد الإجازة</b>',carried+sum(c))};
-$('shE').onclick=()=>{$('shW').hidden=!$('shW').hidden;$('shO').value=carried};
-$('shS').onclick=()=>{S.shOpen=(+S.shOpen||0)+(+$('shO').value||0)-carried;$('shW').hidden=true;put();render()};
-const prev=draw;draw=function(){prev();render()};draw();}
+
 
 {
 const mk=(tag,p)=>Object.assign(document.createElement(tag),p||{});
@@ -399,7 +382,14 @@ bar.querySelector('button').onclick=()=>{JSON.parse(old).forEach((v,i)=>S[KEYS[i
 const at=(k,h)=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8),h).getTime();
 const blocks=()=>{const out=[],t=Date.parse(T);for(let i=-40;i<=90;i++){const k=new Date(t+i*864e5).toISOString().slice(0,10),x=shift(k);if(S.leave[k]||!x||x==='R')continue;const a=at(k,x==='L'?20:8),b=x==='N'?at(k,20):at(k,8)+864e5,l=out[out.length-1];if(l&&a-l.b<=864e5)l.b=b;else out.push({a,b})}return out};
 const live=mk('div',{id:'live'});$('count').after(live);live.dataset.p=0;
-const tick=()=>{const n=Date.now(),b=blocks().find(x=>x.b>n);let d=0;if(b)d=(n>=b.a?b.b:b.a)-n;if(!b||d>1728e5){live.textContent='';return}const p=v=>String(Math.floor(v)).padStart(2,'0');live.textContent='⏱ '+p(d/36e5)+':'+p(d/6e4%60)+':'+p(d/1e3%60)};
+const dAdd=(k,n)=>new Date(Date.parse(k)+n*864e5).toISOString().slice(0,10);
+const tick=()=>{const n=Date.now(),ahead=(x)=>new Date(x).getTime();let target=null,label='';
+const ds=[];for(let i=0;i<=3;i++)ds.push(dAdd(T,i));
+const dn=ds.find(k=>down(k));
+if(dn){const t=at(dn,8);if(t>n){target=t;label='⏳'}}
+if(!target){const inLeave=!shift(T)||shift(T)==='R'||!!S.leave[T];if(inLeave){for(let i=0;i<=20;i++){const k=dAdd(T,i);if(shift(k)&&shift(k)!=='R'&&!S.leave[k]){const t=shift(k)==='L'?at(dAdd(k,-1),20):at(k,8);if(t>n){target=t;label='🏠'}break}}}}
+if(!target||target-n>1728e5){live.textContent='';return}
+let d=target-n;const p=v=>String(Math.floor(v)).padStart(2,'0');live.textContent=label+' '+p(d/36e5)+':'+p(d/6e4%60)+':'+p(d/1e3%60)};
 tick();setInterval(tick,1000);
 /* colour picker */
 const hex=(h,l)=>{const f=n=>{const k=(n+h/30)%12,a=.65*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
@@ -412,6 +402,7 @@ $('pok').onclick=()=>{const c=hex(+$('ph').value,$('pl').value/100);S[key]=c;COL
 const prev=draw;draw=function(){prev();paint();tick()};
 /* save animation */
 const pop=mk('div',{id:'pop',textContent:'✓'});document.body.append(pop);
+const cs=mk('button',{id:'calSave',textContent:'💾 حفظ'});cs.style.cssText='width:100%;margin-top:8px;background:var(--main,#4f46e5);color:#fff;font-weight:800';cs.onclick=()=>{put();pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')};$('now').after(cs);cs.dataset.p=0;cs.classList.toggle('off',$('now').classList.contains('off'));
 $('saveBtn').addEventListener('click',()=>{pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')});
 /* three step welcome */
 const w=$('welcome');
@@ -426,9 +417,9 @@ draw();
 }
 
 {
-['📅|التقويم','🌴|الإجازات','⚙️|الإعدادات','⏱️|السهرات','📊|التقارير'].forEach((t,i)=>{const[ic,n]=t.split('|');let b=nav.children[i];if(!b){b=document.createElement('button');b.onclick=()=>tab(i);nav.append(b)}b.innerHTML='<i>'+ic+'</i>'+n;b.style.order=[1,2,5,3,4][i]});
-const sh=$('shM').closest('details');sh.id='sh';sh.open=true;sh.dataset.p=3;
-for(const el of[$('share'),$('pic'),$('ysum').closest('details'),$('cimg').closest('details')])el.dataset.p=4;
+['📅|التقويم','🌴|الإجازات','⚙️|الإعدادات','📊|التقارير'].forEach((t,i)=>{const[ic,n]=t.split('|');let b=nav.children[i];if(!b){b=document.createElement('button');b.onclick=()=>tab(i);nav.append(b)}b.innerHTML='<i>'+ic+'</i>'+n;b.style.order=[1,2,4,3][i]});
+
+for(const el of[$('share'),$('pic'),$('ysum').closest('details'),$('cimg').closest('details')])el.dataset.p=3;
 const group=(title,parts)=>{const d=document.createElement('details');d.className='box wrap';d.dataset.p=2;const h=document.createElement('summary');h.textContent=title;d.append(h);parts[0].before(d);parts.forEach(x=>d.append(x));return d};
 const colBox=bk.parentElement,backupTitle=bk.previousElementSibling,backup=[bk,lb,ms,colBox.querySelector('button:last-child')];
 const d1=group('🔁 نظام الوردية',[$('sys').closest('.box')]);d1.open=!(S.sys&&S.start);
@@ -539,6 +530,34 @@ nd.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.done
 if(S.name&&S.news!==VER){setTimeout(()=>{if($('welcome').classList.contains('off')&&!document.querySelector('dialog[open]'))showNews(items)},1200)}
 if(S.news!==VER){S.news=VER;put()}
 draw();
+}
+document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];window.__sw={x:t.clientX,y:t.clientY}},{passive:true});document.addEventListener('touchend',e=>{const w=window.__sw;if(!w||!S.name)return;if(!$('cal').offsetParent)return;const t=e.changedTouches[0],dx=t.clientX-w.x,dy=t.clientY-w.y;if(Math.abs(dx)<60||Math.abs(dy)>40)return;if(dx<0){$('next').click()}else{$('prev').click()}},{passive:true});
+
+{
+const mk=(tag,p)=>Object.assign(document.createElement(tag),p||{});
+const LT=['ca','an','bd','tk','sk','ab'],DEF={ca:'#00897b',an:'#7b1fa2',bd:'#d81b60',tk:'#795548',sk:'#0277bd',ab:'#b71c1c'};
+S.lc=S.lc||{};
+LT.forEach(t=>{COL[t]=S.lc[t]||DEF[t]});
+const lum=c=>{const v=parseInt(c.slice(1),16);return(v>>16)*.3+(v>>8&255)*.6+(v&255)*.1};
+const paintLeave=()=>{
+document.querySelectorAll('#cal .d').forEach(b=>{const t=S.leave[b.dataset.k];if(t){b.style.setProperty('background',COL[t],'important');b.style.color=lum(COL[t])>150?'#14233a':'#ffffff'}});
+document.querySelectorAll('#yg .mg span').forEach(s=>{const t=[...s.classList].find(c=>LT.includes(c));if(t)s.style.setProperty('background',COL[t],'important')});
+document.querySelectorAll('#legend span').forEach(s=>{const t=Object.keys(LV).find(k=>LV[k]===s.textContent.trim());if(t)s.querySelector('i').style.background=COL[t]});
+};
+const prevD=draw;draw=function(){prevD();paintLeave()};
+['yr12','yp','yn'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(paintLeave,0)));
+$('yg').addEventListener('click',()=>setTimeout(paintLeave,0));
+const sett=[...document.querySelectorAll('details.wrap')].find(d=>d.querySelector('summary')&&d.querySelector('summary').textContent.includes('الألوان'));
+const inputs={};
+const wrapL=mk('div',{innerHTML:'<b>ألوان الإجازات</b>'});wrapL.style.marginTop='12px';
+LT.forEach(t=>{const inp=mk('input',{type:'color',value:COL[t]});inp.style.cssText='width:56px;height:36px;padding:2px';inputs[t]=inp;
+inp.oninput=()=>{S.lc[t]=inp.value;COL[t]=inp.value;save()};
+const row=mk('div',{className:'row'});row.innerHTML='<span>'+LV[t]+'</span>';row.append(inp);wrapL.append(row)});
+const rst=mk('button',{textContent:'رجّع ألوان الإجازات الأصلية'});rst.style.width='100%';
+rst.onclick=()=>{S.lc={};LT.forEach(t=>{COL[t]=DEF[t];inputs[t].value=DEF[t]});save()};
+wrapL.append(rst);
+if(sett)sett.append(wrapL);
+paintLeave();
 }
 </script>
 </body>
